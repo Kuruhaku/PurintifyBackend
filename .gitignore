@@ -1,0 +1,68 @@
+# ===== SECRETS: never commit these =====
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+appsettings.Production.json
+launchSettings.json.user
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.publishsettings
+*.pubxml
+*.pubxml.user
+
+# ===== LOCAL DATABASES =====
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ===== BUILD OUTPUT =====
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+out/
+artifacts/
+*.dll
+*.exe
+*.pdb
+project.lock.json
+project.fragment.lock.json
+
+# ===== VISUAL STUDIO / RIDER / VS CODE =====
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# ===== TEST / LOGS / TEMP =====
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*/
+*.log
+logs/
+*.tmp
+*.cache
+.DS_Store
+Thumbs.db
+
+# ===== NUGET =====
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+.nuget/
