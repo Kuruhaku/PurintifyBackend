@@ -274,11 +274,16 @@ namespace Purintify_Backend.Api.Endpoints
 
             if (sprintChanged)
             {
-                await dbContext.issues
-                    .Where(c => c.ParentId == issueId && c.IssueType == IssueType.Subtask)
-                    .ExecuteUpdateAsync(s => s
+                var descendantIds = await GetDescendantIdsAsync(projectId, issueId);
+                if (descendantIds.Count > 0)
+                {
+                    await dbContext.issues
+                        .Where(c => descendantIds.Contains(c.Id))
+                        .ExecuteUpdateAsync(s => s
                         .SetProperty(c => c.SprintId, updateIssue.SprintId)
                         .SetProperty(c => c.UpdateAt, today));
+                }
+
             }
 
             await tx.CommitAsync();
@@ -326,8 +331,11 @@ namespace Purintify_Backend.Api.Endpoints
 
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
+            var moveIds = await GetDescendantIdsAsync(projectId, issueId);
+            moveIds.Add(issueId);
+
             await dbContext.issues
-             .Where(i => i.Id == issueId || (i.ParentId == issueId && i.IssueType == IssueType.Subtask))
+             .Where(i => moveIds.Contains(i.Id))
              .ExecuteUpdateAsync(s => s
                  .SetProperty(i => i.SprintId, moveIssue.SprintId)
                  .SetProperty(i => i.UpdateAt, today));
@@ -349,6 +357,27 @@ namespace Purintify_Backend.Api.Endpoints
             await dbContext.SaveChangesAsync();
             await boards.InvalidateBoardAsync(boardId);
             return NoContent();
+        }
+
+        private async Task<List<int>> GetDescendantIdsAsync(int projectId, int rootId)
+        {
+            var result = new List<int>();
+            var frontier = new List<int> { rootId };
+
+            while (frontier.Count > 0)
+            {
+                var parents = frontier;
+
+                var children = await dbContext.issues.AsNoTracking()
+                    .Where(i => i.ProjectId == projectId && i.ParentId != null && parents.Contains(i.ParentId.Value))
+                    .Select(i => i.Id)
+                    .ToListAsync();
+
+                frontier = children.Where(id => id != rootId && !result.Contains(id)).ToList();
+                result.AddRange(frontier);
+            }
+
+            return result;
         }
 
         private async Task<IActionResult?> ValidateIssueAsync(int projectId, int boardId, IssueType type, int? parentId, int? sprintId, int? issueId)
